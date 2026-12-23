@@ -7,9 +7,7 @@ import {
   CheckCircle2,
   CircleOff,
   BrainCircuit,
-  Image as ImageIcon,
   Clock3,
-  Info,
 } from "lucide-react";
 
 import { AnalysisResult } from "../types";
@@ -31,10 +29,8 @@ export function Results({
 }) {
   const isPure = result.prediction === "Pure";
 
-  const confidence =
-    result.confidence <= 1
-      ? result.confidence
-      : result.confidence;
+  const confidence = result.confidence;
+  const level = confidence >= 85 ? "High" : confidence >= 65 ? "Moderate" : "Low";
 
   const pureProbability =
     result.probabilities?.Pure ?? 0;
@@ -68,7 +64,6 @@ export function Results({
           </h1>
 
           <p className="text-sm text-black/50 font-mono mt-2">
-            ID: {result.id ?? "N/A"} ·{" "}
             {result.timestamp
               ? format(new Date(result.timestamp), "PP HH:mm:ss")
               : "Just now"}
@@ -89,8 +84,8 @@ export function Results({
       <Tabs defaultValue="overview" className="w-full">
 
         {/* Tab navigation */}
-        <TabsList className="w-full justify-start border-b border-black/5 rounded-none bg-transparent h-auto p-0 mb-8 space-x-7">
-          {["Overview", "Model Analysis", "Details"].map((tab) => (
+        <TabsList className="w-full justify-start border-b border-black/5 rounded-none bg-transparent h-auto p-0 mb-8 gap-1 sm:gap-7">
+          {["Overview", "Grad-CAM", "Model Analysis"].map((tab) => (
             <TabsTrigger
               key={tab}
               value={tab.toLowerCase().replace(" ", "-")}
@@ -101,9 +96,9 @@ export function Results({
                 border-transparent
                 data-[state=active]:border-[#E06D53]
                 data-[state=active]:bg-transparent
-                px-2
+                px-0 sm:px-2
                 py-3
-                text-sm
+                text-xs sm:text-sm
                 font-medium
                 text-black/45
                 data-[state=active]:text-[#111111]
@@ -202,7 +197,7 @@ export function Results({
               </div>
             </div>
 
-            {/* Probability + reliability */}
+            {/* Probability + confidence level */}
             <div className="grid lg:grid-cols-3 gap-5">
 
               <div className="lg:col-span-2 bg-white border border-black/5 rounded-2xl p-7 shadow-[0_8px_30px_rgba(17,17,17,0.03)]">
@@ -238,38 +233,23 @@ export function Results({
 
               <div className="bg-[#111111] text-white rounded-2xl p-7">
 
-                <div className="flex items-start justify-between mb-8">
-                  <div>
-                    <h3 className="text-sm font-semibold">
-                      Analysis Reliability
-                    </h3>
-
-                    <p className="text-xs text-white/45 mt-1">
-                      Based on available modalities.
-                    </p>
-                  </div>
-
-                  <Info className="w-5 h-5 text-[#E06D53]" />
-                </div>
-
-                <div className="flex items-end gap-3">
-                  <span className="text-4xl font-mono font-semibold">
-                    {result.reliability ?? "Unknown"}
-                  </span>
-                </div>
-
-                <div className="mt-7 h-1.5 rounded-full bg-white/10 overflow-hidden">
-                  <div
-                    className={`h-full rounded-full ${
-                      result.reliability === "High"
-                        ? "w-full bg-[#7BA66E]"
-                        : result.reliability === "Medium"
-                        ? "w-2/3 bg-[#D99A45]"
-                        : "w-1/3 bg-[#C15A43]"
-                    }`}
-                  />
-                </div>
-
+                <h3 className="text-sm font-semibold">Confidence guide</h3>
+                <p className="mt-1 mb-4 text-xs text-white/70">Your result · {level} ({confidence.toFixed(2)}%)</p>
+                <ul className="space-y-1">
+                  {[
+                    { label: "High", range: "85% or above", dot: "bg-emerald-400" },
+                    { label: "Moderate", range: "65% to <85%", dot: "bg-amber-400" },
+                    { label: "Low", range: "Below 65%", dot: "bg-rose-400" },
+                  ].map(({ label, range, dot }) => (
+                    <li key={label} aria-current={level === label ? "true" : undefined}
+                      className="flex flex-wrap items-center justify-between gap-1 rounded-lg px-2 py-2 text-xs text-white/75 aria-[current=true]:bg-white/15 aria-[current=true]:font-semibold aria-[current=true]:text-white">
+                      <span className="inline-flex items-center gap-2">
+                        <span className={`size-2 rounded-full ${dot}`} />{label}
+                      </span>
+                      <span className="tabular-nums">{range}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
             </div>
 
@@ -320,35 +300,41 @@ export function Results({
               </div>
             </div>
 
-            {/* Current image */}
-            {result.imageDataUrl && (
-              <div className="bg-white border border-black/5 rounded-2xl p-7 shadow-[0_8px_30px_rgba(17,17,17,0.03)]">
+          </TabsContent>
 
-                <div className="flex items-start gap-3 mb-5">
-                  <ImageIcon className="w-5 h-5 text-[#E06D53]" />
-
-                  <div>
-                    <h3 className="text-sm font-semibold text-[#111111]">
-                      Visual Input
-                    </h3>
-
-                    <p className="text-xs text-black/40 mt-1">
-                      Image supplied to the visual branches of CMAFN.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="rounded-xl overflow-hidden bg-[#FAF8F5] border border-black/5 min-h-[280px] flex items-center justify-center">
-                  <img
-                    src={result.imageDataUrl}
-                    alt={`${result.product} sample`}
-                    className="max-h-[520px] max-w-full object-contain"
-                  />
-                </div>
-
+          <TabsContent value="grad-cam" className="pb-28">
+            <section className="rounded-2xl border border-black/5 bg-white p-5 sm:p-7 shadow-sm">
+              <p className="text-xs font-medium uppercase tracking-wider text-[#A34929]">EfficientNet · Grad-CAM</p>
+              <h2 className="mt-2 text-xl font-semibold">What supported the {result.prediction} prediction?</h2>
+              <div className="my-6 grid gap-5 sm:grid-cols-3">
+                {[
+                  ["Original", result.imageDataUrl || result.gradcam?.original],
+                  ["Overlay", result.gradcam?.overlay],
+                  ["Heatmap", result.gradcam?.heatmap],
+                ].map(([label, src]) => src && (
+                  <figure key={label}>
+                    <img src={src} alt={label + " for " + result.product}
+                      className="mx-auto aspect-square w-full max-w-72 rounded-xl bg-stone-50 object-contain" />
+                    <figcaption className="mt-2 text-center text-sm font-medium">{label}</figcaption>
+                  </figure>
+                ))}
               </div>
-            )}
-
+              {result.gradcam ? (
+                <>
+                  <div className="mx-auto flex items-center gap-3 max-w-xs text-xs text-stone-600">
+                    Low
+                    <span className="h-2 flex-1 rounded-full bg-[linear-gradient(to_right,#000080,blue_12.5%,cyan_37.5%,yellow_62.5%,red_87.5%,#800000)]" />
+                    High
+                  </div>
+                  <p className="mt-5 text-sm leading-relaxed text-black/65">
+                    The overlay and heatmap use the model’s square input. Red shows the strongest support for this prediction.
+                    Highlights may include the background and cannot pinpoint an adulterant.
+                  </p>
+                </>
+              ) : (
+                <p className="text-sm text-stone-600">No Grad-CAM images are available for this scan. Run a new scan to generate them.</p>
+              )}
+            </section>
           </TabsContent>
 
           {/* ==================== MODEL ANALYSIS ==================== */}
@@ -453,11 +439,11 @@ export function Results({
 
                   <div className="flex justify-between items-center py-3">
                     <span className="text-sm text-black/45">
-                      Reliability
+                      Confidence level
                     </span>
 
                     <span className="text-sm font-medium">
-                      {result.reliability ?? "Unknown"}
+                      {level}
                     </span>
                   </div>
 
@@ -467,82 +453,7 @@ export function Results({
             </div>
           </TabsContent>
 
-          {/* ==================== DETAILS ==================== */}
-          <TabsContent
-            value="details"
-            className="mt-0 focus-visible:outline-none"
-          >
-            <div className="grid lg:grid-cols-3 gap-6">
 
-              <div className="lg:col-span-2 bg-white border border-black/5 rounded-2xl p-7 shadow-[0_8px_30px_rgba(17,17,17,0.03)]">
-
-                <h3 className="text-sm font-semibold text-[#111111] mb-4">
-                  Raw Inference Output
-                </h3>
-
-                <div className="bg-[#111111] rounded-xl p-5 max-h-[440px] overflow-auto">
-                  <pre className="text-xs font-mono text-green-400 whitespace-pre-wrap">
-                    {JSON.stringify(result, null, 2)}
-                  </pre>
-                </div>
-
-              </div>
-
-              <div className="bg-white border border-black/5 rounded-2xl p-7 shadow-[0_8px_30px_rgba(17,17,17,0.03)]">
-
-                <h3 className="text-sm font-semibold text-[#111111] mb-5">
-                  Detection Summary
-                </h3>
-
-                <div className="space-y-4">
-
-                  <div>
-                    <p className="text-[11px] uppercase tracking-wider text-black/35 mb-1">
-                      Model
-                    </p>
-
-                    <p className="text-sm font-medium">
-                      CMAFN
-                    </p>
-                  </div>
-
-                  <div>
-                    <p className="text-[11px] uppercase tracking-wider text-black/35 mb-1">
-                      Product
-                    </p>
-
-                    <p className="text-sm font-medium">
-                      {result.product}
-                    </p>
-                  </div>
-
-                  <div>
-                    <p className="text-[11px] uppercase tracking-wider text-black/35 mb-1">
-                      Prediction
-                    </p>
-
-                    <p className="text-sm font-medium">
-                      {result.prediction}
-                    </p>
-                  </div>
-
-                  <div>
-                    <p className="text-[11px] uppercase tracking-wider text-black/35 mb-1">
-                      Device
-                    </p>
-
-                    <p className="text-sm font-mono">
-                      {typeof result.rawJson?.device === "string"
-                        ? result.rawJson.device
-                        : "Backend"}
-                    </p>
-                  </div>
-
-                </div>
-              </div>
-
-            </div>
-          </TabsContent>
 
         </div>
       </Tabs>

@@ -59,14 +59,16 @@ export const detectFood = async (req: Request, res: Response) => {
 
     execFile(
       process.env.PYTHON_COMMAND || "python",
-      [pythonScript, tempImage, modelPath],
+      [pythonScript, tempImage, modelPath, "--gradcam"],
       {
         timeout: 120000,
       },
       async (error, stdout, stderr) => {
         await fs.unlink(tempImage).catch(() => {});
 
-        if (error) {
+        // Python flushes the prediction before starting the optional second pass.
+        const [prediction = "", explanation] = stdout.split("\n");
+        if (error && !prediction) {
           console.error("Python error:", stderr || error.message);
 
           return res.status(500).json({
@@ -75,7 +77,19 @@ export const detectFood = async (req: Request, res: Response) => {
         }
 
         try {
-          const result = JSON.parse(stdout);
+          const result = JSON.parse(prediction);
+          if (result.error) {
+            console.error("Python error:", result.error);
+            return res.status(500).json({ error: "Model inference failed" });
+          }
+          let gradcam;
+          if (explanation) {
+            try {
+              gradcam = JSON.parse(explanation);
+            } catch {
+              console.warn("Incomplete Grad-CAM output");
+            }
+          }
 
           return res.json({
             product,
@@ -89,9 +103,10 @@ export const detectFood = async (req: Request, res: Response) => {
             },
             modalities_used: result.modalities_used,
             reliability: result.reliability,
+            gradcam,
           });
         } catch (parseError) {
-          console.error("Invalid Python response:", stdout);
+          console.error("Invalid Python response:", prediction);
 
           return res.status(500).json({
             error: "Invalid response from model",

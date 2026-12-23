@@ -12,6 +12,7 @@ import { History } from "./pages/History";
 import { About } from "./pages/About";
 
 import { AnalysisResult } from "./types";
+import { clearImages, loadImages, saveImages } from "./lib/scanImages";
 
 const queryClient = new QueryClient();
 
@@ -43,14 +44,25 @@ function AppContent() {
   }, [history]);
 
   const handleAnalysisComplete = (res: AnalysisResult) => {
-    setCurrentResult(res);
-    setHistory((prev) => [res, ...prev]);
+    const timestamp = Date.now();
+    const id = crypto.randomUUID?.() ?? timestamp.toString(36);
+    const { gradcam, imageDataUrl, ...summary } = { ...res, id, timestamp };
+    setCurrentResult({ ...res, id, timestamp });
+    void saveImages(id, { gradcam, imageDataUrl }).catch(error => {
+      console.warn("Scan images could not be saved locally", error);
+    });
+    setHistory((prev) => [summary, ...prev]);
     setCurrentView("results");
   };
 
   const handleOpenResult = (res: AnalysisResult) => {
     setCurrentResult(res);
     setCurrentView("results");
+    if (res.id) {
+      void loadImages(res.id).then(images => {
+        if (images) setCurrentResult(current => current === res ? { ...res, ...images } : current);
+      }).catch(error => console.warn("Scan images unavailable", error));
+    }
   };
 
   return (
@@ -90,7 +102,11 @@ function AppContent() {
           <History
             history={history}
             onOpenResult={handleOpenResult}
-            onClear={() => setHistory([])}
+            onClear={() => {
+              setHistory([]);
+              setCurrentResult(null);
+              void clearImages().catch(error => console.warn("Could not clear saved images", error));
+            }}
           />
         )}
 

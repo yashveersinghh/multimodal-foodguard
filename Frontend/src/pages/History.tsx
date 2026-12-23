@@ -93,14 +93,14 @@ export function History({
                 new Date(b.timestamp).getTime() -
                 new Date(a.timestamp).getTime()
             )
-            .map((run) => {
+            .map((run, index) => {
               const isAdulterated = run.prediction === "Adulterated";
 
               return (
                 <div
-                  key={run.id}
+                  key={run.id ?? index}
                   onClick={() => onOpenResult(run)}
-                  data-testid={`history-item-${run.id}`}
+                  data-testid={`history-item-${run.id ?? index}`}
                   className="group flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 rounded-2xl bg-white/90 border border-black/5 shadow-xs hover:shadow-md hover:border-[#E06D53]/30 cursor-pointer transition-all duration-200"
                 >
                   {/* Left */}
@@ -127,9 +127,6 @@ export function History({
                           {run.product || "Unknown Sample"}
                         </span>
 
-                        <span className="text-[10px] font-mono text-black/40 bg-black/5 px-2 py-0.5 rounded-md">
-                          #{run.id}
-                        </span>
                       </div>
 
                       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-black/60">

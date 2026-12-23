@@ -282,7 +282,7 @@ export function Analyzer({ onComplete, onBack }: AnalyzerProps) {
       // Small delay so the completed progress state is visible.
       setTimeout(() => {
         setAnalyzing(false);
-        onComplete(result);
+        onComplete({ ...result, imageDataUrl: imagePreview ?? undefined });
       }, 300);
     } catch (error) {
       clearInterval(timer);
@@ -351,7 +351,7 @@ export function Analyzer({ onComplete, onBack }: AnalyzerProps) {
   }
 
   return (
-    <div className="max-w-4xl mx-auto mt-10 px-6 py-8 space-y-8 animate-in fade-in duration-300">
+    <div className="w-full max-w-4xl mx-auto mt-10 px-6 pt-8 pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-8 space-y-8 animate-in fade-in duration-300">
       {/* Header */}
       <div>
         <div className="flex items-center gap-3 mb-1">
@@ -636,7 +636,7 @@ export function Analyzer({ onComplete, onBack }: AnalyzerProps) {
           size="lg"
           disabled={!canRun || analyzing}
           onClick={startAnalysis}
-          className="w-full sm:w-auto bg-[#111111] hover:bg-black text-white rounded-xl text-xs font-medium px-8 py-3 h-auto cursor-pointer shadow-xs disabled:opacity-40 flex items-center justify-center gap-2"
+          className="scroll-mb-24 w-full sm:w-auto bg-[#111111] hover:bg-black text-white rounded-xl text-xs font-medium px-8 py-3 h-auto cursor-pointer shadow-xs disabled:opacity-40 flex items-center justify-center gap-2"
           data-testid="button-run-analysis"
         >
           <span>Scan & Analyze Sample</span>

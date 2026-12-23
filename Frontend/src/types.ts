@@ -1,3 +1,9 @@
+export interface SpectralPoint {
+  wavelength: number;
+  pure: number;
+  sample: number;
+}
+
 export type FoodProduct =
   | "Saffron"
   | "Vanilla"
@@ -28,6 +34,11 @@ export interface AnalysisResult {
 
   timestamp: number;
   imageDataUrl?: string;
+  gradcam?: {
+    original: string;
+    heatmap: string;
+    overlay: string;
+  };
 
   // Keep the raw backend response for the Details tab
   rawJson?: Record<string, unknown>;

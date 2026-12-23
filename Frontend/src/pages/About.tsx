@@ -11,52 +11,27 @@ import {
 } from "lucide-react";
 
 const SYSTEM_METRICS = [
-  { label: "Target Products", value: "5 Essential Commodities" },
-  { label: "Fusion Accuracy", value: "N/A" },
-  { label: "Inference Latency", value: "N/A" },
-  { label: "Modalities", value: "Visual + Spectral + IoT" },
+  { label: "Products", value: "5" },
+  { label: "Image size", value: "224 × 224" },
+  { label: "Image encoders", value: "2" },
+  { label: "Output classes", value: "2" },
 ];
 
-const AI_STACK: { category: string; name: string; description: string }[] = [
-  { category: "Visual Encoder", name: "ViT-B/16 & EfficientNet-V2", description: "Processes microscopic spatial structures and surface irregularities." },
-  { category: "Spectral Encoder", name: "1D-ConvTransformer", description: "Parses high-dimensional NIR/FTIR absorption spectra." },
-  { category: "Sensor Encoder", name: "FT-Transformer", description: "Evaluates tabular physical parameters (pH, density, conductivity)." },
-  { category: "Cross-Modal Fusion", name: "CMAFN Module", description: "Cross-Attention Fusion Network for weighted multi-sensor alignment." },
-  { category: "Multi-Task Heads", name: "Classification & Quantification", description: "Simultaneously predicts adulterant presence, type, and purity %." },
-  { category: "Explainability", name: "Grad-CAM & Attention Maps", description: "Generates spatial heatmaps indicating physical/spectral anomaly regions." },
+const AI_STACK = [
+  { category: "Image features", name: "EfficientNet-V2 B0 + ViT-B/16", description: "One encoder extracts local patterns while the other compares patches across the photo." },
+  { category: "Spectral features", name: "1D CNN + Transformer", description: "Processes a sequence of 256 values when a matching spectrum is available." },
+  { category: "Tabular features", name: "Tabular Transformer", description: "Encodes a product-specific set of 13 to 17 numeric measurements." },
+  { category: "Fusion", name: "CMAFN", description: "Cross-modal attention connects the four branches. A learned gate weights the available features." },
+  { category: "Classification", name: "Pure or Adulterated", description: "The higher class score determines the prediction. Confidence does not measure the percentage of an adulterant." },
+  { category: "Explanation", name: "Grad-CAM", description: "Traces the predicted class score back to the final spatial features in EfficientNet." },
 ];
 
-const DATASETS: { name: string; description: string; modality: string; size: string }[] = [
-  {
-    name: "SaffronNet-1k",
-    description: "High-resolution microscopic imagery depicting pure saffron vs. adulterants (marigold, safflower, synthetic dyes).",
-    modality: "Visual",
-    size: "1,200 Samples",
-  },
-  {
-    name: "VanillaSpec-NIR",
-    description: "Near-infrared absorption spectra (900–2500 nm) distinguishing natural vanillin from synthetic coumarin.",
-    modality: "Spectral",
-    size: "8 Geographic Origins",
-  },
-  {
-    name: "NutAflatox-FTIR",
-    description: "FTIR spectroscopy annotated with precise quantitative aflatoxin contamination levels in parts-per-billion (ppb).",
-    modality: "Spectral",
-    size: "Cashew & Pistachio",
-  },
-  {
-    name: "A2Milk-MultiSensor",
-    description: "IoT sensor telemetry tracking physical constants (pH, fat %, SNF, density) against lab ground truth.",
-    modality: "Sensor",
-    size: "A2 Desi Cow Milk",
-  },
-  {
-    name: "FoodGuard-Fusion",
-    description: "Proprietary multimodal corpus aligning physical, spectral, and sensor channels for end-to-end evaluation.",
-    modality: "Multimodal",
-    size: "Aligned Benchmarks",
-  },
+const DATASETS = [
+  { name: "Saffron", modality: "Spice", size: "17 features", description: "Lighting can change the apparent colour of the threads. Use even light and avoid filters." },
+  { name: "Vanilla", modality: "Spice", size: "15 features", description: "A photo captures the surface of a pod but cannot verify its chemical composition." },
+  { name: "Cashews", modality: "Nut", size: "16 features", description: "Keep the kernels in focus and minimize the visible background." },
+  { name: "Pistachios", modality: "Nut", size: "13 features", description: "Shells and shadows can obscure the kernel. Compare samples under consistent conditions." },
+  { name: "A2 milk", modality: "Dairy", size: "17 features", description: "A photograph alone cannot establish which beta-casein variant the milk contains." },
 ];
 
 export function About() {
@@ -71,7 +46,7 @@ export function About() {
           </h1>
           
           <p className="text-sm sm:text-base text-black/60 leading-relaxed font-sans">
-            A non-destructive multimodal neural system combining computer vision, infrared spectroscopy, and physical telemetry for food purity auditing.
+            FoodGuard-AI is a research prototype for food adulteration screening. Training included synthetic data, so predictions on real samples need independent validation.
           </p>
         </div>
 
@@ -100,7 +75,7 @@ export function About() {
 
           <div className="bg-white/90 border border-black/5 rounded-2xl p-6 sm:p-8 shadow-xs leading-relaxed space-y-5 text-sm text-black/70">
             <p>
-              FoodGuard-AI replaces legacy single-point inspections with a **late-stage cross-modal fusion architecture**. By concurrently evaluating visual features, chemical absorption signatures, and physical properties, the model guards against sophisticated adulteration techniques.
+              The demo uses a photo and a product-specific model. CMAFN can also use matching spectral and tabular records. When either is missing, the model uses a learned fallback.
             </p>
             
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
@@ -110,7 +85,7 @@ export function About() {
                   <span>1. Visual Branch</span>
                 </div>
                 <p className="text-xs text-black/60 leading-normal">
-                  Processes microscopic camera feeds to detect structural defects, foreign fiber textures, and artificial dyes.
+                  Two encoders examine the same RGB photo at different scales.
                 </p>
               </div>
 
@@ -120,7 +95,7 @@ export function About() {
                   <span>2. Spectral Branch</span>
                 </div>
                 <p className="text-xs text-black/60 leading-normal">
-                  Parses 900–2500 nm absorption profiles to identify synthetic chemical compounds (e.g., urea, melamine, coumarin).
+                  Looks for patterns across a sequence of spectral measurements.
                 </p>
               </div>
 
@@ -130,7 +105,7 @@ export function About() {
                   <span>3. Sensor Branch</span>
                 </div>
                 <p className="text-xs text-black/60 leading-normal">
-                  Ingests tabular IoT readings (pH, electrical conductivity, density) to ensure standard physical limits.
+                  Summarizes numeric measurements associated with the sample.
                 </p>
               </div>
             </div>
@@ -138,7 +113,7 @@ export function About() {
             <div className="p-4 bg-orange-50/50 border border-orange-200/60 rounded-xl text-xs text-[#B55A30] flex items-center gap-3">
               <ShieldCheck className="w-5 h-5 text-[#E06D53] shrink-0" />
               <span>
-                <strong>Explainability Included:</strong> Grad-CAM heatmap overlays pinpoint the exact visual regions triggering adulteration alerts.
+                <strong>Reading the highlights.</strong> Grad-CAM shows broad regions that influenced the prediction. A highlighted area may include the background.
               </span>
             </div>
           </div>
@@ -179,7 +154,7 @@ export function About() {
           <div className="flex items-center gap-2 text-[#111111]">
             <Database className="w-5 h-5 text-[#E06D53]" />
             <h2 className="font-serif-heading text-2xl font-normal">
-              Training Datasets
+              Product Models and Tabular Inputs
             </h2>
           </div>
 

@@ -1,198 +1,90 @@
-import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  Fingerprint, 
-  Activity, 
-  Cpu, 
-  Scan, 
-  Database, 
-  ShieldCheck, 
-  CheckCircle2 
-} from 'lucide-react';
+import { motion, useReducedMotion } from "framer-motion";
+import { Layers, ScanEye, ScanLine } from "lucide-react";
 
-export const FeatureBento: React.FC = () => {
-  // Animated Activity Log Feed
-  const [logs, setLogs] = useState([
-    { id: 1, text: 'Saffron sample verified (99.2% pure)', time: 'Just now' },
-    { id: 2, text: 'Spectral signature matched FTIR-80', time: '2m ago' },
-    { id: 3, text: 'Cashew starch adulterant detected', time: '5m ago' },
-  ]);
+const capabilities = [
+  {
+    icon: ScanLine,
+    title: "Image analysis",
+    text: "EfficientNet examines local textures while a vision transformer compares patches across the photo.",
+    detail: "EfficientNet-V2 · ViT-B/16",
+    accent: "bg-orange-50 text-orange-700",
+  },
+  {
+    icon: Layers,
+    title: "Multimodal fusion",
+    text: "The model can combine a photo with spectral and sensor data, or work from the photo alone.",
+    detail: "CMAFN · Gated fusion",
+    accent: "bg-teal-50 text-teal-700",
+  },
+  {
+    icon: ScanEye,
+    title: "Visual explanation",
+    text: "Compare the heatmap with the photo overlay to see which regions influenced the prediction.",
+    detail: "Grad-CAM · Image overlay",
+    accent: "bg-indigo-50 text-indigo-700",
+  },
+];
 
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setLogs((prev) => [
-        { 
-          id: Date.now(), 
-          text: `Batch #${Math.floor(1000 + Math.random() * 9000)} scanned & verified`, 
-          time: 'Just now' 
-        },
-        ...prev.slice(0, 2)
-      ]);
-    }, 4500);
-    return () => clearInterval(interval);
-  }, []);
-
+function Illustration({ index }: { index: number }) {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-5 my-6">
-      
-      {/* 1. Spectral Signatures */}
-      <div className="md:col-span-2 bg-white/90 border border-black/5 rounded-2xl p-6 shadow-xs flex flex-col justify-between relative overflow-hidden group hover:border-black/10 transition-all duration-300">
-        <div className="flex justify-between items-start">
-          <div>
-            <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-3">
-              <Activity className="w-4.5 h-4.5" />
-            </div>
-            <h3 className="font-semibold text-lg text-[#111111]">Spectral Signatures</h3>
-            <p className="text-xs text-black/60 mt-1 max-w-md leading-relaxed">
-              Real-time NIR and FTIR spectroscopy identifying molecular-level chemical anomalies instantly.
-            </p>
-          </div>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-mono font-medium border border-emerald-200/50">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-            Live Wave Scan
-          </span>
-        </div>
-
-        {/* Toned Down Waveform */}
-        <div className="mt-6 pt-4 border-t border-black/5 h-14 w-full flex items-end justify-between gap-1 px-1">
-          {[...Array(32)].map((_, i) => (
-            <motion.div
-              key={i}
-              className="w-full bg-emerald-500/70 rounded-t-sm"
-              animate={{
-                height: [
-                  `${20 + Math.sin(i * 0.5) * 35}%`,
-                  `${50 + Math.cos(i * 0.8) * 30}%`,
-                  `${20 + Math.sin(i * 0.5) * 35}%`
-                ]
-              }}
-              transition={{
-                duration: 2.2,
-                repeat: Infinity,
-                ease: "easeInOut",
-                delay: i * 0.05
-              }}
-            />
+    <svg aria-hidden viewBox="0 0 100 40" className="h-10 w-24" fill="none" stroke="currentColor">
+      {index === 0 && (
+        <g className="text-orange-600">
+          {Array.from({ length: 8 }, (_, i) => (
+            <rect key={i} x={6 + i * 11} y={20 - (i % 3 + 1) * 4} width="5" height={(i % 3 + 1) * 8}
+              rx="2.5" fill="currentColor" stroke="none" opacity=".35" />
           ))}
-        </div>
-      </div>
-
-      {/* 2. Visual Analysis */}
-      <div className="bg-white/90 border border-black/5 rounded-2xl p-6 shadow-xs flex flex-col justify-between group hover:border-black/10 transition-all duration-300">
-        <div>
-          <div className="flex items-center justify-between mb-3">
-            <div className="w-9 h-9 rounded-xl bg-orange-50 text-[#E06D53] flex items-center justify-center">
-              <Fingerprint className="w-4.5 h-4.5" />
-            </div>
-            <span className="text-[10px] font-mono font-semibold text-[#B55A30] bg-orange-50 px-2 py-0.5 rounded-md border border-orange-200/40">
-              ResNet-50
-            </span>
-          </div>
-          <h3 className="font-semibold text-lg text-[#111111]">Visual Analysis</h3>
-          <p className="text-xs text-black/60 mt-1 leading-relaxed">
-            Microscopic defect recognition via custom ResNet-50 backbones.
-          </p>
-        </div>
-
-        {/* Subtle Scanner Bar */}
-        <div className="mt-6 pt-3 border-t border-black/5 flex items-center justify-between text-xs">
-          <span className="text-black/40 text-[11px]">Micro-Defect Accuracy</span>
-          <span className="font-mono text-xs font-semibold text-[#B55A30]">99.4%</span>
-        </div>
-      </div>
-
-      {/* 3. Sensor Fusion */}
-      <div className="bg-white/90 border border-black/5 rounded-2xl p-6 shadow-xs flex flex-col justify-between group hover:border-black/10 transition-all duration-300">
-        <div>
-          <div className="flex items-center justify-between mb-3">
-            <div className="w-9 h-9 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
-              <Cpu className="w-4.5 h-4.5" />
-            </div>
-            <span className="text-[10px] font-medium text-purple-700 bg-purple-50 px-2 py-0.5 rounded-md border border-purple-200/40">
-              Late Fusion
-            </span>
-          </div>
-          <h3 className="font-semibold text-lg text-[#111111]">Sensor Fusion</h3>
-          <p className="text-xs text-black/60 mt-1 leading-relaxed">
-            Late-stage neural fusion across optical, chemical, and spectral modalities.
-          </p>
-        </div>
-
-        {/* Minimal Node Matrix */}
-        <div className="mt-6 pt-3 border-t border-black/5 flex items-center justify-between text-[11px]">
-          {['RGB', 'NIR', 'pH'].map((label, idx) => (
-            <div key={label} className="flex items-center gap-1.5">
-              <motion.span 
-                animate={{ scale: [1, 1.2, 1] }}
-                transition={{ duration: 2, repeat: Infinity, delay: idx * 0.4 }}
-                className="w-1.5 h-1.5 rounded-full bg-purple-500" 
-              />
-              <span className="font-mono text-black/60">{label}</span>
-            </div>
+          <path d="M5 3V37" strokeWidth="2" className="motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:translate-x-[86px]" />
+        </g>
+      )}
+      {index === 1 && (
+        <g className="text-teal-600">
+          {[5, 20, 35].map(y => (
+            <g key={y}>
+              <path d={`M9 ${y} C48 ${y} 44 20 86 20`} opacity=".45" />
+              <circle cx="8" cy={y} r="3" fill="currentColor" />
+            </g>
           ))}
-        </div>
-      </div>
-
-      {/* 4. Chemical Indicators */}
-      <div className="bg-white/90 border border-black/5 rounded-2xl p-6 shadow-xs flex flex-col justify-between group hover:border-black/10 transition-all duration-300">
-        <div>
-          <div className="flex items-center justify-between mb-3">
-            <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
-              <Database className="w-4.5 h-4.5" />
-            </div>
-            <span className="text-[10px] font-mono text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200/40">
-              pH & Moisture
-            </span>
-          </div>
-          <h3 className="font-semibold text-lg text-[#111111]">Chemical Indicators</h3>
-          <p className="text-xs text-black/60 mt-1 leading-relaxed">
-            Evaluation of pH, moisture, and conductivity against dataset profiles.
-          </p>
-        </div>
-
-        <div className="mt-6 pt-3 border-t border-black/5 flex items-center justify-between text-xs">
-          <span className="text-black/40 text-[11px]">Dataset Profile</span>
-          <span className="font-medium text-amber-700 text-[11px]">Matched</span>
-        </div>
-      </div>
-
-      {/* 5. Immutable Audit Log */}
-      <div className="bg-white/90 border border-black/5 rounded-2xl p-6 shadow-xs flex flex-col justify-between group hover:border-black/10 transition-all duration-300">
-        <div>
-          <div className="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center mb-3">
-            <ShieldCheck className="w-4.5 h-4.5" />
-          </div>
-          <h3 className="font-semibold text-lg text-[#111111]">Immutable Audit Log</h3>
-          <p className="text-xs text-black/60 mt-1 leading-relaxed">
-            Cryptographically signed verification run history for supply chains.
-          </p>
-        </div>
-
-        {/* Clean Live Feed */}
-        <div className="mt-5 pt-3 border-t border-black/5 relative overflow-hidden h-10">
-          <AnimatePresence mode="wait">
-            {logs.slice(0, 1).map((log) => (
-              <motion.div
-                key={log.id}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: 0.3 }}
-                className="flex items-center justify-between text-[11px]"
-              >
-                <div className="flex items-center gap-1.5 truncate">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                  <span className="truncate text-black/70 font-medium">{log.text}</span>
-                </div>
-                <span className="text-[9px] text-black/40 shrink-0 font-mono ml-2">{log.time}</span>
-              </motion.div>
-            ))}
-          </AnimatePresence>
-        </div>
-      </div>
-
-    </div>
+          <circle cx="86" cy="20" r="5" fill="currentColor" />
+          <circle cx="86" cy="20" r="10" className="origin-center [transform-box:fill-box] opacity-40 motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-125" />
+        </g>
+      )}
+      {index === 2 && (
+        <g fill="currentColor" stroke="none" className="text-indigo-600">
+          {Array.from({ length: 27 }, (_, i) => (
+            <rect key={i} x={6 + i % 9 * 10} y={6 + Math.floor(i / 9) * 10} width="8" height="8" rx="2"
+              className={[4, 12, 13, 14, 22].includes(i) ? "opacity-45 motion-safe:transition-opacity motion-safe:duration-300 group-hover:opacity-100" : "opacity-15"} />
+          ))}
+        </g>
+      )}
+    </svg>
   );
-};
+}
 
-export default FeatureBento;
+export function FeatureBento() {
+  const reduced = useReducedMotion();
+  return (
+    <ol className="mb-12 grid divide-y divide-stone-200 rounded-3xl border border-stone-200 bg-white shadow-sm md:grid-cols-3 md:divide-x md:divide-y-0">
+      {capabilities.map(({ icon: Icon, title, text, detail, accent }, index) => (
+        <motion.li
+          key={title}
+          initial={reduced ? false : { opacity: 0, y: 8 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.35, delay: reduced ? 0 : index * 0.07 }}
+          className="group flex flex-col p-6 lg:p-8"
+        >
+          <div className="mb-5 flex items-center justify-between">
+            <span className={`rounded-xl p-3 motion-safe:transition-transform motion-safe:group-hover:-translate-y-0.5 ${accent}`}>
+              <Icon aria-hidden size={22} strokeWidth={1.7} />
+            </span>
+            <Illustration index={index} />
+          </div>
+          <h3 className="text-lg font-semibold tracking-tight">{title}</h3>
+          <p className="mt-2 mb-6 text-sm leading-relaxed text-stone-600">{text}</p>
+          <p className="mt-auto text-xs font-medium text-stone-500">{detail}</p>
+        </motion.li>
+      ))}
+    </ol>
+  );
+}

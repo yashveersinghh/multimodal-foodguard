@@ -1,4 +1,4 @@
-import { AnalysisResult, FoodProduct, SpectralPoint } from "../types";
+import type { FoodProduct, SpectralPoint } from "../types";
 
 const ADULTERANTS: Record<FoodProduct, string[]> = {
   "Saffron": ["Synthetic colorant", "Marigold petals", "Safflower", "Corn silk"],
@@ -31,7 +31,7 @@ export async function runInference(input: {
   spectralFile?: File;
   sensors?: Record<string, number>;
   sensorEnabled: boolean;
-}): Promise<AnalysisResult> {
+}) {
   const isAdulterated = Math.random() > 0.45;
   const adulterantType = isAdulterated 
     ? ADULTERANTS[input.product][Math.floor(Math.random() * ADULTERANTS[input.product].length)]

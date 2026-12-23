@@ -321,7 +321,8 @@ def prepare_tabular(values, length, device):
 
 def main():
 
-    if len(sys.argv) != 3:
+    explain = len(sys.argv) == 4 and sys.argv[3] == "--gradcam"
+    if len(sys.argv) != 3 and not explain:
         print(
             json.dumps(
                 {
@@ -520,7 +521,18 @@ def main():
             "sample_id": sample_id,
         }
 
-        print(json.dumps(result))
+        # Flush the prediction first so even a timeout during attribution is recoverable.
+        print(json.dumps(result), flush=True)
+        if explain:
+            try:
+                from gradcam import generate_gradcam
+
+                maps = generate_gradcam(
+                    model, image, image_tensor, spectral_tensor, tabular_tensor, pred_idx
+                )
+                print(json.dumps(maps))
+            except Exception as error:
+                print(f"Grad-CAM unavailable: {error}", file=sys.stderr)
 
     except Exception as e:
 
